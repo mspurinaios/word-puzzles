@@ -38,7 +38,7 @@ function generate(R) {
 }
 const comb = {}; const combos = n => comb[n] ||= (() => { const o = []; for (let m = 0; m < 1 << N; m++) { let c = 0; for (let x = m; x; x &= x - 1) c++; if (c === n) o.push(m); } return o; })();
 // Solve the way a person would, always with the simplest step available. Returns how often each kind of step was needed.
-function rate(g) {
+function rate(g, cap = Infinity) { // stops early once a puzzle is clearly harder than cap
   const U = units(g), of = IDX.map(i => [i / N | 0, N + i % N, 2 * N + g[i]]), v = new Uint8Array(C);
   const room = (v, u) => { let s = 0; const e = []; for (const i of U[u]) if (v[i] === 1) s++; else if (!v[i]) e.push(i); const need = 2 - s; if (need < 0) return false; if (!need) return true; if (need === 1) return e.length > 0; return e.some((a, x) => e.some((b, y) => y > x && !NEAR[a].has(b))); };
   const put = (v, i) => { v[i] = 1; for (const j of NB[i]) { if (v[j] === 1) return false; v[j] = 2; } return true; };
@@ -50,12 +50,12 @@ function rate(g) {
         if (!want) continue; for (const i of IDX) { if (v[i]) continue; const on = m >> (d ? i % N : i / N | 0) & 1; if ((inside === want && on && !A.has(g[i])) || (touch === want && !on && B.has(g[i]))) { v[i] = 2; hit++; } } if (hit) return hit; } } return hit; };
   const chain = (v, deep) => { for (const i of IDX) { if (v[i]) continue; const w = v.slice(); let ok = put(w, i) && basic(w); for (let k = 0; ok && deep && k < 40; k++) { if (crowd(w) || sets(w, 1) || sets(w, 2)) ok = basic(w); else break; } if (!ok) { v[i] = 2; return 1; } } return 0; };
   const c = { crowd: 0, s1: 0, s2: 0, s3: 0, s4: 0, chain: 0, deep: 0 };
-  for (;;) { if (!basic(v)) throw Error('contradiction'); if (v.every(x => x)) break;
+  for (;;) { if (!basic(v)) throw Error('contradiction'); if (v.every(x => x)) break; if (c.chain * 14 + c.deep * 40 > cap) { c.stuck = true; break; }
     if (crowd(v)) c.crowd++; else if (sets(v, 1)) c.s1++; else if (sets(v, 2)) c.s2++; else if (sets(v, 3)) c.s3++; else if (sets(v, 4)) c.s4++; else if (chain(v)) c.chain++; else if (chain(v, true)) c.deep++; else { c.stuck = true; break; } }
   c.score = c.crowd + c.s1 * 2 + c.s2 * 4 + c.s3 * 7 + c.s4 * 10 + c.chain * 14 + c.deep * 40; return c;
 }
 module.exports = { generate, rate, solve, connected, rng, N };
-if (require.main === module) { // node stars.js SEED SECONDS -> one rated puzzle per line
-  const R = rng(+process.argv[2] || 1), end = Date.now() + 1000 * (+process.argv[3] || 40);
-  while (Date.now() < end) { const p = generate(R); if (p) console.log(JSON.stringify({ g: p.g.join(''), sol: p.sol, r: rate(p.g) })); }
+if (require.main === module) { // node stars.js SEED SECONDS [MAXSCORE] -> one rated puzzle per line
+  const R = rng(+process.argv[2] || 1), end = Date.now() + 1000 * (+process.argv[3] || 40), key = r => !r.stuck;
+  while (Date.now() < end) { const p = generate(R); if (!p) continue; const r = rate(p.g, +process.argv[4] || 90); if (key(r)) console.log(JSON.stringify({ g: p.g.join(''), sol: p.sol, r })); }
 }

@@ -1,6 +1,5 @@
-// LOW: when this many puzzles (or fewer) are left in a game, say it's time for more.
-// Raise it to about 20 once there are bigger batches.
-export const LOW = 0;
+// Say it's time for more puzzles when 20 are left of a big batch, or when a small batch runs out.
+export const isLow = (left, total) => left <= (total >= 50 ? 20 : 0);
 export const GAMES = {
   honeycomb: { name: 'Honeycomb', about: 'Find all the words in seven letters', help: '<p>Make words of <b>four letters or more</b>. Every word must use the <b>middle letter</b>, and you can use a letter more than once.</p><p>At least one word uses all seven letters. Unusual words count as bonus words.</p><p><b>Hint</b> tells you how a missing word starts and how long it is.</p>' },
   lettergrid: { name: 'Letter Grid', about: 'Fill the crossword from one set of letters', help: '<p>Every word in the grid is made from the letters in the circle.</p><p><b>Slide your finger</b> across the letters, or <b>tap</b> them and press Enter. Each letter can be used once per word.</p><p>Real words that aren’t in the grid count as bonus words. <b>Hint</b> fills in one letter.</p>' },
@@ -13,7 +12,7 @@ export const load = g => fetch(`data/${g}.json`, { cache: 'no-cache' }).then(r =
 export function progress(g) {
   let p; try { p = JSON.parse(localStorage.getItem('wp:' + g)); } catch {}
   p = { done: [], state: {}, ...p };
-  p.save = () => { try { localStorage.setItem('wp:' + g, JSON.stringify({ done: p.done, state: p.state })); } catch {} };
+  p.save = () => { try { localStorage.setItem('wp:' + g, JSON.stringify({ done: p.done, state: p.state, set: p.set })); } catch {} };
   return p;
 }
 export function el(tag, props = {}, ...kids) {

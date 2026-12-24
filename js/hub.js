@@ -1,4 +1,4 @@
-import { GAMES, LOW, load, progress, el } from './common.js?v=20261224190012';
+import { GAMES, isLow, load, progress, el } from './common.js?v=20261224195806';
 const C = '#0f6673', K = '#d5ebee', sq = (x, y, f) => `<rect x="${x}" y="${y}" width="18" height="18" rx="3" fill="${f}"/>`;
 const hex = (x, y, f) => `<path d="M${x - 11} ${y}l5.5-9.5h11l5.5 9.5-5.5 9.5h-11z" fill="${f}"/>`;
 const ICON = {
@@ -16,6 +16,7 @@ for (const [g, m] of Object.entries(GAMES)) {
   a.append(el('span', {}, el('b', {}, m.name), el('small', {}, m.about)), left);
   document.getElementById('games').append(el('li', {}, a));
   load(g).then(d => { const p = progress(g), n = d.filter(x => !p.done.includes(x.id)).length; left.textContent = n ? `${n} to play` : 'All done';
-    if (n <= LOW) { low.push(m.name); document.getElementById('low').replaceChildren(el('p', { className: 'low' }, `${n ? 'Nearly out of puzzles' : 'Out of new puzzles'}: ${low.join(', ')}. Time to ask for more!`)); }
+    const sets = [...new Set(d.map(x => x.set))], out = sets.filter(s => { const a = d.filter(x => x.set === s); return isLow(a.filter(x => !p.done.includes(x.id)).length, a.length); });
+    if (out.length) { low.push(m.name + (out[0] ? ` (${out.join(', ')})` : '')); document.getElementById('low').replaceChildren(el('p', { className: 'low' }, `Running out of puzzles: ${low.join(', ')}. Time to ask for more!`)); }
   }).catch(() => { left.textContent = 'Needs internet'; });
 }

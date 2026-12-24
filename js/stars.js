@@ -1,4 +1,4 @@
-import { el, btn, keys } from './common.js?v=20261224190012';
+import { el, btn, keys } from './common.js?v=20261224195806';
 const N = 10, C = N * N, IDX = [...Array(C).keys()], row = i => i / N | 0, col = i => i % N;
 const near = (a, b) => a !== b && Math.abs(row(a) - row(b)) < 2 && Math.abs(col(a) - col(b)) < 2;
 const NB = IDX.map(i => IDX.filter(j => near(i, j)));
@@ -35,12 +35,12 @@ function colours(g) {
   go(0); return c;
 }
 export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
-  const units = unitsOf(p.areas), past = []; S.m ||= Array(C).fill(0); S.auto ??= true;
+  const units = unitsOf(p.areas), past = []; S.m ||= Array(C).fill(0); S.auto = localStorage.getItem('wp:autofill') !== 'off'; // one setting for every puzzle
   let v = [], at = -1;
   const grid = el('div', { className: 'stars' }), edge = (i, j, ok) => !ok || p.areas[i] !== p.areas[j];
   const tint = colours(p.areas), cells = IDX.map(i => { const b = el('button', { type: 'button', className: ['a' + tint[p.areas[i]], edge(i, i - N, row(i) > 0) && 't', edge(i, i + N, row(i) < N - 1) && 'b', edge(i, i - 1, col(i) > 0) && 'l', edge(i, i + 1, col(i) < N - 1) && 'r'].filter(Boolean).join(' ') });
     b.onclick = e => { if (e.detail === 0) tap(i); }; grid.append(b); return b; });
-  const undo = btn('Undo', () => { if (!past.length || isOver()) return; S.m = past.pop(); show(); save(); }), auto = btn('', () => { S.auto = !S.auto; show(); save(); if (S.auto) test(); });
+  const undo = btn('Undo', () => { if (!past.length || isOver()) return; S.m = past.pop(); show(); save(); }), auto = btn('', () => { S.auto = !S.auto; try { localStorage.setItem('wp:autofill', S.auto ? 'on' : 'off'); } catch {} show(); save(); if (S.auto) test(); });
   const show = () => {
     v = S.auto ? autofill(S.m, units) : S.m; const bad = problems(v, units);
     cells.forEach((b, i) => { b.textContent = ['', '★', '•'][v[i]]; b.classList.toggle('dot', v[i] === DOT); b.classList.toggle('star', v[i] === STAR); b.classList.toggle('bad', bad.has(i));
