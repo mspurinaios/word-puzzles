@@ -1,0 +1,97 @@
+[
+ {
+  "id": "l1",
+  "letters": "beyond",
+  "rows": 10,
+  "cols": 9,
+  "words": [
+   {
+    "word": "beyond",
+    "row": 4,
+    "col": 3,
+    "dir": "across"
+   },
+   {
+    "word": "bone",
+    "row": 3,
+    "col": 6,
+    "dir": "down"
+   },
+   {
+    "word": "bend",
+    "row": 6,
+    "col": 5,
+    "dir": "across"
+   },
+   {
+    "word": "ebony",
+    "row": 3,
+    "col": 3,
+    "dir": "down"
+   },
+   {
+    "word": "boned",
+    "row": 0,
+    "col": 8,
+    "dir": "down"
+   },
+   {
+    "word": "deny",
+    "row": 7,
+    "col": 0,
+    "dir": "across"
+   },
+   {
+    "word": "obey",
+    "row": 5,
+    "col": 1,
+    "dir": "down"
+   },
+   {
+    "word": "body",
+    "row": 6,
+    "col": 5,
+    "dir": "down"
+   },
+   {
+    "word": "node",
+    "row": 6,
+    "col": 7,
+    "dir": "down"
+   }
+  ],
+  "bonus": [
+   "bed",
+   "ben",
+   "bendy",
+   "bey",
+   "bod",
+   "bode",
+   "bond",
+   "bony",
+   "boy",
+   "bye",
+   "deb",
+   "den",
+   "dey",
+   "dob",
+   "doe",
+   "don",
+   "done",
+   "doyen",
+   "dye",
+   "dyne",
+   "ebon",
+   "end",
+   "neb",
+   "nob",
+   "nod",
+   "ode",
+   "one",
+   "yen",
+   "yob",
+   "yod",
+   "yon"
+  ]
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "c1",
+  "rows": [
+   "debating#",
+   "u#i#i#i##",
+   "cab#milks",
+   "t#l#e####",
+   "sweetened",
+   "####a#a#r",
+   "plumb#spa",
+   "##s#l#t#p",
+   "#teletype"
+  ],
+  "clues": {
+   "debating": "Arguing formally, for and against",
+   "cab": "Taxi",
+   "milks": "Takes the daily yield from cows",
+   "sweetened": "Added sugar to",
+   "plumb": "___ line: weighted string for checking a wall is upright",
+   "spa": "Place to go for massages and hot tubs",
+   "teletype": "Old machine that printed messages sent by wire",
+   "ducts": "Channels for air or cables",
+   "bible": "Book often found in a hotel bedside drawer",
+   "timetable": "List of train or lesson times",
+   "nil": "Nothing, in a football score",
+   "nasty": "Very unpleasant",
+   "drape": "Hang fabric loosely",
+   "use": "Put to work"
+  }
+ }
+]

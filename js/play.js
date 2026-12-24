@@ -1,0 +1,33 @@
+import { GAMES, LOW, load, progress, el, btn } from './common.js';
+const g = new URLSearchParams(location.search).get('game'), $ = id => document.getElementById(id);
+if (!Object.hasOwn(GAMES, g)) location.replace('./');
+else {
+  $('title').textContent = GAMES[g].name; document.title = GAMES[g].name; $('how').firstElementChild.innerHTML = GAMES[g].help;
+  $('help').onclick = () => $('how').showModal(); $('close').onclick = () => $('how').close();
+  try {
+    const [data, { default: start }] = await Promise.all([load(g), import(`./${g}.js`)]), p = progress(g);
+    const puzzle = data.find(x => !p.done.includes(x.id));
+    const root = $('game');
+    if (!puzzle) {
+      root.append(el('div', { className: 'done' }, el('h2', {}, 'You’ve finished them all!'), el('p', {}, 'Time to ask for more puzzles.'),
+        el('div', { className: 'btns' }, btn('Play them again', () => { p.done = []; p.state = {}; p.save(); location.reload(); }), btn('Other games', () => { location.href = './'; }, 'btn go'))));
+    } else {
+      const msg = el('div', { id: 'msg', role: 'status' }), top = el('div'), body = el('div');
+      root.append(el('div', { className: 'soft', style: 'text-align:center' }, `Puzzle ${data.indexOf(puzzle) + 1} of ${data.length}`), top, msg, body);
+      let timer, over = false;
+      const S = p.state[puzzle.id] ||= {};
+      start({ puzzle, S, root: body, save: () => { if (!over) p.save(); },
+        say: (t, stay) => { clearTimeout(timer); msg.textContent = t; if (!stay) timer = setTimeout(() => { msg.textContent = ''; }, 3500); },
+        isOver: () => over,
+        finish: (title, text = '') => {
+          if (over) return; over = true; clearTimeout(timer); msg.textContent = '';
+          p.done.push(puzzle.id); delete p.state[puzzle.id]; p.save();
+          const n = data.filter(x => !p.done.includes(x.id)).length;
+          const box = el('div', { className: 'done' }, el('h2', {}, title), ...(text ? [el('p', {}, text)] : []));
+          if (n <= LOW) box.append(el('p', { className: 'low' }, n ? `Only ${n} left. Time to ask for more!` : 'That was the last one. Time to ask for more!'));
+          box.append(el('div', { className: 'btns' }, n ? btn('Next puzzle', () => location.reload(), 'btn go') : btn('Other games', () => { location.href = './'; }, 'btn go')));
+          top.append(box); scrollTo({ top: 0, behavior: 'smooth' });
+        } });
+    }
+  } catch (e) { console.error(e); $('game').append(el('p', { className: 'low' }, 'The puzzle couldn’t load. Check the internet connection, then try again.')); }
+}

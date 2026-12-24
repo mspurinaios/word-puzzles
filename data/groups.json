@@ -1,0 +1,43 @@
+[
+ {
+  "id": "g1",
+  "groups": [
+   {
+    "name": "British birds",
+    "words": [
+     "ROBIN",
+     "WREN",
+     "KITE",
+     "LARK"
+    ]
+   },
+   {
+    "name": "In the bathroom",
+    "words": [
+     "SPONGE",
+     "TOWEL",
+     "FLANNEL",
+     "SOAP"
+    ]
+   },
+   {
+    "name": "___ cake",
+    "words": [
+     "CARROT",
+     "CUP",
+     "FAIRY",
+     "CHEESE"
+    ]
+   },
+   {
+    "name": "Classic novelists",
+    "words": [
+     "SWIFT",
+     "HARDY",
+     "DICKENS",
+     "AUSTEN"
+    ]
+   }
+  ]
+ }
+]
