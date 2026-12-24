@@ -13,10 +13,11 @@ else {
         el('div', { className: 'btns' }, btn('Play them again', () => { p.done = []; p.state = {}; p.save(); location.reload(); }), btn('Other games', () => { location.href = './'; }, 'btn go'))));
     } else {
       const msg = el('div', { id: 'msg', role: 'status' }), top = el('div'), body = el('div');
-      root.append(el('div', { className: 'soft', style: 'text-align:center' }, `Puzzle ${data.indexOf(puzzle) + 1} of ${data.length}`), top, msg, body);
+      const status = el('div', { className: 'status' }, el('div', { className: 'mid' }, el('div', { className: 'soft' }, `Puzzle ${data.indexOf(puzzle) + 1} of ${data.length}`), msg));
+      root.append(status, top, body);
       let timer, over = false;
       const S = p.state[puzzle.id] ||= {};
-      start({ puzzle, S, root: body, save: () => { if (!over) p.save(); },
+      start({ puzzle, S, root: body, tools: (a, b) => { status.prepend(a); status.append(b); }, save: () => { if (!over) p.save(); },
         say: (t, stay) => { clearTimeout(timer); msg.textContent = t; if (!stay) timer = setTimeout(() => { msg.textContent = ''; }, 3500); },
         isOver: () => over,
         finish: (title, text = '') => {

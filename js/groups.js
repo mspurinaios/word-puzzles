@@ -5,7 +5,7 @@ export default ({ puzzle: p, S, root, save, say, finish, isOver }) => {
   const bands = el('div'), tiles = el('div', { className: 'tiles' }), submit = btn('Submit', () => go(), 'btn go'), group = w => p.groups.findIndex(g => g.words.includes(w));
   const show = () => {
     bands.replaceChildren(...S.solved.map(i => el('div', { className: 'band g' + i }, el('b', {}, p.groups[i].name), p.groups[i].words.join(', '))));
-    tiles.replaceChildren(...S.order.filter(w => !S.solved.includes(group(w))).map(w => { const b = btn(w, () => { if (sel.includes(w)) sel = sel.filter(x => x !== w); else if (sel.length < 4) sel.push(w); b.classList.toggle('on', sel.includes(w)); b.setAttribute('aria-pressed', sel.includes(w)); submit.disabled = sel.length < 4; }, sel.includes(w) ? 'on' : ''); b.setAttribute('aria-pressed', sel.includes(w)); return b; }));
+    tiles.replaceChildren(...S.order.filter(w => !S.solved.includes(group(w))).map(w => { const b = btn(w, () => { if (sel.includes(w)) sel = sel.filter(x => x !== w); else if (sel.length < 4) sel.push(w); b.classList.toggle('on', sel.includes(w)); b.setAttribute('aria-pressed', sel.includes(w)); submit.disabled = sel.length < 4; }, sel.includes(w) ? 'on' : ''); b.setAttribute('aria-pressed', sel.includes(w)); b.style.setProperty('--len', Math.max(5, w.length)); return b; }));
     submit.disabled = sel.length < 4; };
   const go = () => {
     if (isOver() || sel.length < 4) return; const key = [...sel].sort().join(); if (S.tried.includes(key)) return say('You’ve already tried those four');
