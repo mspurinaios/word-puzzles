@@ -1,15 +1,15 @@
-import { GAMES, LOW, load, progress, el, btn } from './common.js?v=20261224180101';
+import { GAMES, LOW, load, progress, el, btn } from './common.js?v=20261224190012';
 const g = new URLSearchParams(location.search).get('game'), $ = id => document.getElementById(id);
 if (!Object.hasOwn(GAMES, g)) location.replace('./');
 else {
   $('title').textContent = GAMES[g].name; document.title = GAMES[g].name; $('how').firstElementChild.innerHTML = GAMES[g].help;
   $('help').onclick = () => $('how').showModal(); $('close').onclick = () => $('how').close();
   try {
-    const [data, { default: start }] = await Promise.all([load(g), import(`./${g}.js?v=20261224180101`)]), p = progress(g);
+    const [data, { default: start }] = await Promise.all([load(g), import(`./${g}.js?v=20261224190012`)]), p = progress(g);
     const pick = data[new URLSearchParams(location.search).get('p') - 1], puzzle = pick || data.find(x => !p.done.includes(x.id)), here = 'play.html?game=' + g;
     const root = $('game');
     if (data.some(x => x.level !== undefined)) // puzzles with a level can be chosen in any order
-      root.append(el('nav', { className: 'levels', 'aria-label': 'Choose a level' }, 'Level', ...data.map((x, i) => el('a', { href: `${here}&p=${i + 1}`, className: x === puzzle ? 'on' : '', 'aria-label': `Level ${x.level}${p.done.includes(x.id) ? ', done' : ''}` }, x.level + (p.done.includes(x.id) ? ' ✓' : '')))));
+      root.append(el('nav', { className: 'levels', 'aria-label': 'Choose a level' }, 'Level', ...data.map((x, i) => el('a', { href: `${here}&p=${i + 1}`, className: `${x === puzzle ? 'on' : ''}${p.done.includes(x.id) ? ' tick' : ''}`, 'aria-label': `Level ${x.level}${p.done.includes(x.id) ? ', done' : ''}` }, String(x.level)))));
     if (!puzzle) {
       root.append(el('div', { className: 'done' }, el('h2', {}, 'You’ve finished them all!'), el('p', {}, 'Time to ask for more puzzles.'),
         el('div', { className: 'btns' }, btn('Play them again', () => { p.done = []; p.state = {}; p.save(); location.href = here; }), btn('Other games', () => { location.href = './'; }, 'btn go'))));

@@ -1,4 +1,4 @@
-import { el, btn, keys, shuffle } from './common.js?v=20261224180101';
+import { el, btn, keys, shuffle } from './common.js?v=20261224190012';
 export default ({ puzzle: p, S, root, save, say, finish, isOver }) => {
   S.found ||= []; S.bonus ||= []; S.shown ||= [];
   const cellsOf = w => [...w.word].map((_, i) => `${w.row + (w.dir === 'down' ? i : 0)},${w.col + (w.dir === 'down' ? 0 : i)}`);

@@ -1,4 +1,4 @@
-import { el, btn, keyboard, keys, clueBar } from './common.js?v=20261224180101';
+import { el, btn, keyboard, keys, clueBar } from './common.js?v=20261224190012';
 export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
   const sol = p.quote.toUpperCase().replace(/[^A-Z]/g, ''); S.v ||= {};
   let inQuote = false, ci = 0, at = p.clues[0].map[0], bad = new Set(); // at = position in the quotation

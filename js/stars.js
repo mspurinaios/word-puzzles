@@ -1,4 +1,4 @@
-import { el, btn, keys } from './common.js?v=20261224180101';
+import { el, btn, keys } from './common.js?v=20261224190012';
 const N = 10, C = N * N, IDX = [...Array(C).keys()], row = i => i / N | 0, col = i => i % N;
 const near = (a, b) => a !== b && Math.abs(row(a) - row(b)) < 2 && Math.abs(col(a) - col(b)) < 2;
 const NB = IDX.map(i => IDX.filter(j => near(i, j)));
