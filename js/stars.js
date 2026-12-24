@@ -27,16 +27,23 @@ export function problems(v, units) {
   for (const i of IDX) if (v[i] === STAR && NB[i].some(j => v[j] === STAR)) bad.add(i);
   return bad;
 }
+// Colour the areas so that no two neighbours match
+function colours(g) {
+  const next = [...Array(N)].map(() => new Set()), c = [];
+  for (const i of IDX) for (const j of [col(i) < N - 1 ? i + 1 : i, i + N < C ? i + N : i]) if (g[i] !== g[j]) { next[g[i]].add(+g[j]); next[g[j]].add(+g[i]); }
+  const go = k => { if (k === N) return true; for (let x = 0; x < 4; x++) if (![...next[k]].some(n => c[n] === x)) { c[k] = x; if (go(k + 1)) return true; c[k] = undefined; } return false; };
+  go(0); return c;
+}
 export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
   const units = unitsOf(p.areas), past = []; S.m ||= Array(C).fill(0); S.auto ??= true;
   let v = [], at = -1;
   const grid = el('div', { className: 'stars' }), edge = (i, j, ok) => !ok || p.areas[i] !== p.areas[j];
-  const cells = IDX.map(i => { const b = el('button', { type: 'button', className: ['', edge(i, i - N, row(i) > 0) && 't', edge(i, i + N, row(i) < N - 1) && 'b', edge(i, i - 1, col(i) > 0) && 'l', edge(i, i + 1, col(i) < N - 1) && 'r'].filter(Boolean).join(' ') });
+  const tint = colours(p.areas), cells = IDX.map(i => { const b = el('button', { type: 'button', className: ['a' + tint[p.areas[i]], edge(i, i - N, row(i) > 0) && 't', edge(i, i + N, row(i) < N - 1) && 'b', edge(i, i - 1, col(i) > 0) && 'l', edge(i, i + 1, col(i) < N - 1) && 'r'].filter(Boolean).join(' ') });
     b.onclick = e => { if (e.detail === 0) tap(i); }; grid.append(b); return b; });
   const undo = btn('Undo', () => { if (!past.length || isOver()) return; S.m = past.pop(); show(); save(); }), auto = btn('', () => { S.auto = !S.auto; show(); save(); if (S.auto) test(); });
   const show = () => {
     v = S.auto ? autofill(S.m, units) : S.m; const bad = problems(v, units);
-    cells.forEach((b, i) => { b.textContent = ['', '★', '•'][v[i]]; b.classList.toggle('dot', v[i] === DOT); b.classList.toggle('auto', !!v[i] && !S.m[i]); b.classList.toggle('bad', bad.has(i));
+    cells.forEach((b, i) => { b.textContent = ['', '★', '•'][v[i]]; b.classList.toggle('dot', v[i] === DOT); b.classList.toggle('star', v[i] === STAR); b.classList.toggle('bad', bad.has(i));
       b.setAttribute('aria-label', `Row ${row(i) + 1}, column ${col(i) + 1}, area ${+p.areas[i] + 1}, ${['empty', 'star', 'dot'][v[i]]}`); });
     auto.textContent = `Auto-fill: ${S.auto ? 'on' : 'off'}`; auto.setAttribute('aria-pressed', S.auto); undo.disabled = !past.length; };
   const test = () => { if (v.filter(x => x === STAR).length === 2 * N && !problems(v, units).size) finish('Solved'); };

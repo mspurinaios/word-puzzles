@@ -8,14 +8,14 @@ else {
     const [data, { default: start }] = await Promise.all([load(g), import(`./${g}.js`)]), p = progress(g);
     const pick = data[new URLSearchParams(location.search).get('p') - 1], puzzle = pick || data.find(x => !p.done.includes(x.id)), here = 'play.html?game=' + g;
     const root = $('game');
-    if (data.some(x => x.level)) // puzzles with a level can be chosen in any order
+    if (data.some(x => x.level !== undefined)) // puzzles with a level can be chosen in any order
       root.append(el('nav', { className: 'levels', 'aria-label': 'Choose a level' }, 'Level', ...data.map((x, i) => el('a', { href: `${here}&p=${i + 1}`, className: x === puzzle ? 'on' : '', 'aria-label': `Level ${x.level}${p.done.includes(x.id) ? ', done' : ''}` }, x.level + (p.done.includes(x.id) ? ' ✓' : '')))));
     if (!puzzle) {
       root.append(el('div', { className: 'done' }, el('h2', {}, 'You’ve finished them all!'), el('p', {}, 'Time to ask for more puzzles.'),
         el('div', { className: 'btns' }, btn('Play them again', () => { p.done = []; p.state = {}; p.save(); location.href = here; }), btn('Other games', () => { location.href = './'; }, 'btn go'))));
     } else {
       const msg = el('div', { id: 'msg', role: 'status' }), top = el('div'), body = el('div');
-      const status = el('div', { className: 'status' }, el('div', { className: 'mid' }, el('div', { className: 'soft' }, `Puzzle ${data.indexOf(puzzle) + 1} of ${data.length}`), msg));
+      const status = el('div', { className: 'status' }, el('div', { className: 'mid' }, el('div', { className: 'soft' }, puzzle.level === undefined ? `Puzzle ${data.indexOf(puzzle) + 1} of ${data.length}` : ''), msg));
       root.append(status, top, body);
       let timer, over = false;
       const S = p.state[puzzle.id] ||= {};
