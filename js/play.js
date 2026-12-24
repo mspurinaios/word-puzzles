@@ -1,11 +1,11 @@
-import { GAMES, LOW, load, progress, el, btn } from './common.js';
+import { GAMES, LOW, load, progress, el, btn } from './common.js?v=20261224180101';
 const g = new URLSearchParams(location.search).get('game'), $ = id => document.getElementById(id);
 if (!Object.hasOwn(GAMES, g)) location.replace('./');
 else {
   $('title').textContent = GAMES[g].name; document.title = GAMES[g].name; $('how').firstElementChild.innerHTML = GAMES[g].help;
   $('help').onclick = () => $('how').showModal(); $('close').onclick = () => $('how').close();
   try {
-    const [data, { default: start }] = await Promise.all([load(g), import(`./${g}.js`)]), p = progress(g);
+    const [data, { default: start }] = await Promise.all([load(g), import(`./${g}.js?v=20261224180101`)]), p = progress(g);
     const pick = data[new URLSearchParams(location.search).get('p') - 1], puzzle = pick || data.find(x => !p.done.includes(x.id)), here = 'play.html?game=' + g;
     const root = $('game');
     if (data.some(x => x.level !== undefined)) // puzzles with a level can be chosen in any order

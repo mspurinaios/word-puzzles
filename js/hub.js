@@ -1,4 +1,4 @@
-import { GAMES, LOW, load, progress, el } from './common.js';
+import { GAMES, LOW, load, progress, el } from './common.js?v=20261224180101';
 const C = '#0f6673', K = '#d5ebee', sq = (x, y, f) => `<rect x="${x}" y="${y}" width="18" height="18" rx="3" fill="${f}"/>`;
 const hex = (x, y, f) => `<path d="M${x - 11} ${y}l5.5-9.5h11l5.5 9.5-5.5 9.5h-11z" fill="${f}"/>`;
 const ICON = {

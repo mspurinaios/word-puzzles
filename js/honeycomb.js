@@ -1,4 +1,4 @@
-import { el, btn, keys, shuffle } from './common.js';
+import { el, btn, keys, shuffle } from './common.js?v=20261224180101';
 export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
   S.found ||= []; S.bonus ||= [];
   let cur = '', outer = [...p.outer];
