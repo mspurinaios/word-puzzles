@@ -7,6 +7,7 @@ const ICON = {
   groups: ['#f6d365', '#a6d38a', '#9cc4ee', '#d3b1e6'].map((f, i) => `<rect x="4" y="${4 + i * 14.5}" width="56" height="12" rx="3" fill="${f}"/>`).join(''),
   crossword: [0, 1, 2].flatMap(r => [0, 1, 2].map(c => sq(3 + c * 20, 3 + r * 20, (r + c) % 2 ? K : C))).join(''),
   acrostic: [0, 1, 2].map(r => sq(3, 3 + r * 20, C) + `<rect x="25" y="${7 + r * 20}" width="${[34, 24, 30][r]}" height="10" rx="3" fill="${K}"/>`).join(''),
+  stars: `<rect x="4" y="4" width="56" height="56" rx="8" fill="${K}"/><path d="M32 11l6.2 13.6 14.8 1.6-11 10 3 14.6L32 43.400l-13 7.400 3-14.600-11-10 14.800-1.600z" fill="${C}"/>`,
 };
 const low = [];
 for (const [g, m] of Object.entries(GAMES)) {

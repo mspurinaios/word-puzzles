@@ -6,11 +6,13 @@ else {
   $('help').onclick = () => $('how').showModal(); $('close').onclick = () => $('how').close();
   try {
     const [data, { default: start }] = await Promise.all([load(g), import(`./${g}.js`)]), p = progress(g);
-    const puzzle = data.find(x => !p.done.includes(x.id));
+    const pick = data[new URLSearchParams(location.search).get('p') - 1], puzzle = pick || data.find(x => !p.done.includes(x.id)), here = 'play.html?game=' + g;
     const root = $('game');
+    if (data.some(x => x.level)) // puzzles with a level can be chosen in any order
+      root.append(el('nav', { className: 'levels', 'aria-label': 'Choose a level' }, 'Level', ...data.map((x, i) => el('a', { href: `${here}&p=${i + 1}`, className: x === puzzle ? 'on' : '', 'aria-label': `Level ${x.level}${p.done.includes(x.id) ? ', done' : ''}` }, x.level + (p.done.includes(x.id) ? ' ✓' : '')))));
     if (!puzzle) {
       root.append(el('div', { className: 'done' }, el('h2', {}, 'You’ve finished them all!'), el('p', {}, 'Time to ask for more puzzles.'),
-        el('div', { className: 'btns' }, btn('Play them again', () => { p.done = []; p.state = {}; p.save(); location.reload(); }), btn('Other games', () => { location.href = './'; }, 'btn go'))));
+        el('div', { className: 'btns' }, btn('Play them again', () => { p.done = []; p.state = {}; p.save(); location.href = here; }), btn('Other games', () => { location.href = './'; }, 'btn go'))));
     } else {
       const msg = el('div', { id: 'msg', role: 'status' }), top = el('div'), body = el('div');
       const status = el('div', { className: 'status' }, el('div', { className: 'mid' }, el('div', { className: 'soft' }, `Puzzle ${data.indexOf(puzzle) + 1} of ${data.length}`), msg));
@@ -22,11 +24,11 @@ else {
         isOver: () => over,
         finish: (title, text = '') => {
           if (over) return; over = true; clearTimeout(timer); msg.textContent = '';
-          p.done.push(puzzle.id); delete p.state[puzzle.id]; p.save();
+          if (!p.done.includes(puzzle.id)) p.done.push(puzzle.id); delete p.state[puzzle.id]; p.save();
           const n = data.filter(x => !p.done.includes(x.id)).length;
           const box = el('div', { className: 'done' }, el('h2', {}, title), ...(text ? [el('p', {}, text)] : []));
           if (n <= LOW) box.append(el('p', { className: 'low' }, n ? `Only ${n} left. Time to ask for more!` : 'That was the last one. Time to ask for more!'));
-          box.append(el('div', { className: 'btns' }, n ? btn('Next puzzle', () => location.reload(), 'btn go') : btn('Other games', () => { location.href = './'; }, 'btn go')));
+          box.append(el('div', { className: 'btns' }, n ? btn('Next puzzle', () => { location.href = here; }, 'btn go') : btn('Other games', () => { location.href = './'; }, 'btn go')));
           top.append(box); scrollTo({ top: 0, behavior: 'smooth' });
         } });
     }
