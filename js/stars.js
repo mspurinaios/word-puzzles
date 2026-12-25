@@ -1,4 +1,4 @@
-import { el, btn, keys } from './common.js?v=20261225100418';
+import { el, btn, keys } from './common.js?v=20261225180720';
 const N = 10, C = N * N, IDX = [...Array(C).keys()], row = i => i / N | 0, col = i => i % N;
 const near = (a, b) => a !== b && Math.abs(row(a) - row(b)) < 2 && Math.abs(col(a) - col(b)) < 2;
 const NB = IDX.map(i => IDX.filter(j => near(i, j)));
@@ -43,7 +43,8 @@ function lines(g) {
 }
 export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
   const units = unitsOf(p.areas), on = localStorage.getItem('wp:autofill') !== 'off'; // one setting for every puzzle
-  let past = []; S.m ||= Array(C).fill(0);
+  let past = [], future = []; // for undo and redo
+  S.m ||= Array(C).fill(0);
   if (!on && S.auto) S.m = autofill(S.m, units); // auto-fill was switched off in another puzzle: keep what it had filled in here
   S.auto = on;
   let v = [], at = -1;
@@ -51,15 +52,16 @@ export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
   const tint = colours(p.areas), cells = IDX.map(i => { const b = el('button', { type: 'button', className: 'a' + tint[p.areas[i]] });
     b.onclick = e => { if (e.detail === 0) tap(i); }; grid.append(b); return b; });
   grid.insertAdjacentHTML('beforeend', lines(p.areas));
-  const undo = btn('Undo', () => { if (!past.length || isOver()) return; S.m = past.pop(); show(); save(); }), auto = btn('', () => { if (S.auto) { S.m = v.slice(); past = past.map(m => autofill(m, units)); } // switching off keeps everything filled in so far
+  const step = (from, to) => { if (!from.length || isOver()) return; to.push(S.m); S.m = from.pop(); show(); save(); test(); };
+  const undo = btn('Undo', () => step(past, future)), redo = btn('Redo', () => step(future, past)), auto = btn('', () => { if (S.auto) { S.m = v.slice(); [past, future] = [past, future].map(a => a.map(m => autofill(m, units))); } // switching off keeps everything filled in so far
     S.auto = !S.auto; try { localStorage.setItem('wp:autofill', S.auto ? 'on' : 'off'); } catch {} show(); save(); if (S.auto) test(); });
   const show = () => {
     v = S.auto ? autofill(S.m, units) : S.m; const bad = problems(v, units);
     cells.forEach((b, i) => { b.textContent = ['', '★', '•'][v[i]]; b.classList.toggle('dot', v[i] === DOT); b.classList.toggle('star', v[i] === STAR); b.classList.toggle('bad', bad.has(i));
       b.setAttribute('aria-label', `Row ${row(i) + 1}, column ${col(i) + 1}, area ${+p.areas[i] + 1}, ${['empty', 'star', 'dot'][v[i]]}`); });
-    auto.textContent = `Auto-fill: ${S.auto ? 'on' : 'off'}`; auto.setAttribute('aria-pressed', S.auto); undo.disabled = !past.length; };
+    auto.textContent = `Auto-fill: ${S.auto ? 'on' : 'off'}`; auto.setAttribute('aria-pressed', S.auto); undo.disabled = !past.length; redo.disabled = !future.length; };
   const test = () => { if (v.filter(x => x === STAR).length === 2 * N && !problems(v, units).size) finish('Solved'); };
-  const change = fn => { past.push(S.m.slice()); fn(); show(); save(); };
+  const change = fn => { past.push(S.m.slice()); future = []; fn(); show(); save(); };
   const tap = i => { if (isOver()) return;
     if (v[i] && !S.m[i]) return say('Filled in automatically. Change your own marks to clear it');
     change(() => { S.m[i] = (S.m[i] ? { [DOT]: STAR, [STAR]: 0 }[S.m[i]] : DOT); }); test(); };
@@ -70,11 +72,11 @@ export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
   grid.onpointermove = e => { if (!drag) return; const i = cellAt(e); if (i < 0 || (!drag.moved && i === drag.first)) return;
     const todo = (drag.moved ? [i] : [drag.first, i]).filter(j => !v[j]); if (!drag.moved) { drag.moved = true; past.push(S.m.slice()); }
     if (todo.length) { todo.forEach(j => { S.m[j] = DOT; }); show(); } };
-  const end = up => () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { if (String(past.at(-1)) === String(S.m)) past.pop(); show(); save(); test(); } else if (up) tap(d.first); };
+  const end = up => () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { if (String(past.at(-1)) === String(S.m)) past.pop(); else future = []; show(); save(); test(); } else if (up) tap(d.first); };
   grid.onpointerup = end(true); grid.onpointercancel = end(false);
   keys(k => { if (k === 'Backspace') undo.click(); });
   const check = () => { if (isOver()) return; const wrong = IDX.filter(i => S.m[i] && (S.m[i] === STAR) !== p.stars.includes(i)).length; say(wrong ? `${wrong} of your marks ${wrong > 1 ? 'are' : 'is'} wrong` : 'No mistakes so far'); };
-  tools(undo, btn('Check', check));
-  root.append(grid, el('div', { className: 'btns' }, auto, btn('Start again', () => { if (!isOver() && S.m.some(Boolean)) change(() => { S.m = Array(C).fill(0); }); })));
+  tools(undo, redo);
+  root.append(grid, el('div', { className: 'btns' }, auto, btn('Check', check), btn('Start again', () => { if (!isOver() && S.m.some(Boolean)) change(() => { S.m = Array(C).fill(0); }); })));
   show();
 };

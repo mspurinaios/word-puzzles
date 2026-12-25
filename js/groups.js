@@ -1,4 +1,4 @@
-import { el, btn, shuffle } from './common.js?v=20261225100418';
+import { el, btn, shuffle } from './common.js?v=20261225180720';
 export default ({ puzzle: p, S, root, save, say, finish, isOver }) => {
   S.solved ||= []; S.tries ||= 0; S.order ||= shuffle(p.groups.flatMap(g => g.words)); S.tried ||= [];
   let sel = [];

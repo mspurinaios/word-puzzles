@@ -1,11 +1,11 @@
-import { GAMES, isLow, load, progress, el, btn } from './common.js?v=20261225100418';
+import { GAMES, isLow, load, progress, el, btn } from './common.js?v=20261225180720';
 const query = new URLSearchParams(location.search), g = query.get('game'), $ = id => document.getElementById(id);
 if (!Object.hasOwn(GAMES, g)) location.replace('./');
 else {
   $('title').textContent = GAMES[g].name; document.title = GAMES[g].name; $('how').firstElementChild.innerHTML = GAMES[g].help;
   $('help').onclick = () => $('how').showModal(); $('close').onclick = () => $('how').close();
   try {
-    const [all, { default: start }] = await Promise.all([load(g), import(`./${g}.js?v=20261225100418`)]), p = progress(g);
+    const [all, { default: start }] = await Promise.all([load(g), import(`./${g}.js?v=20261225180720`)]), p = progress(g);
     // Some games come in sets (Easy, Medium, Hard), each with its own run of puzzles. The last one played is remembered.
     const sets = [...new Set(all.map(x => x.set).filter(Boolean))], set = [query.get('set'), p.set, sets[0]].find(x => sets.includes(x));
     if (set && set !== p.set) { p.set = set; p.save(); }
