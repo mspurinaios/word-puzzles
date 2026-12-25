@@ -1,4 +1,4 @@
-import { el, btn, keys } from './common.js?v=20261224195806';
+import { el, btn, keys } from './common.js?v=20261225100418';
 const N = 10, C = N * N, IDX = [...Array(C).keys()], row = i => i / N | 0, col = i => i % N;
 const near = (a, b) => a !== b && Math.abs(row(a) - row(b)) < 2 && Math.abs(col(a) - col(b)) < 2;
 const NB = IDX.map(i => IDX.filter(j => near(i, j)));
@@ -34,13 +34,25 @@ function colours(g) {
   const go = k => { if (k === N) return true; for (let x = 0; x < 4; x++) if (![...next[k]].some(n => c[n] === x)) { c[k] = x; if (go(k + 1)) return true; c[k] = undefined; } return false; };
   go(0); return c;
 }
+// All the lines in one drawing on top of the squares, so they join up with no gaps
+function lines(g) {
+  let bold = '';
+  for (const i of IDX) { const x = col(i), y = row(i); if (x < N - 1 && g[i] !== g[i + 1]) bold += `M${x + 1} ${y}v1`; if (y < N - 1 && g[i] !== g[i + N]) bold += `M${x} ${y + 1}h1`; }
+  const thin = [...Array(N - 1).keys()].map(k => `M${k + 1} 0v${N}M0 ${k + 1}h${N}`).join('');
+  return `<svg viewBox="0 0 ${N} ${N}" aria-hidden="true"><path class="thin" d="${thin}"/><path d="${bold}"/><rect width="${N}" height="${N}"/></svg>`;
+}
 export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
-  const units = unitsOf(p.areas), past = []; S.m ||= Array(C).fill(0); S.auto = localStorage.getItem('wp:autofill') !== 'off'; // one setting for every puzzle
+  const units = unitsOf(p.areas), on = localStorage.getItem('wp:autofill') !== 'off'; // one setting for every puzzle
+  let past = []; S.m ||= Array(C).fill(0);
+  if (!on && S.auto) S.m = autofill(S.m, units); // auto-fill was switched off in another puzzle: keep what it had filled in here
+  S.auto = on;
   let v = [], at = -1;
-  const grid = el('div', { className: 'stars' }), edge = (i, j, ok) => !ok || p.areas[i] !== p.areas[j];
-  const tint = colours(p.areas), cells = IDX.map(i => { const b = el('button', { type: 'button', className: ['a' + tint[p.areas[i]], edge(i, i - N, row(i) > 0) && 't', edge(i, i + N, row(i) < N - 1) && 'b', edge(i, i - 1, col(i) > 0) && 'l', edge(i, i + 1, col(i) < N - 1) && 'r'].filter(Boolean).join(' ') });
+  const grid = el('div', { className: 'stars' });
+  const tint = colours(p.areas), cells = IDX.map(i => { const b = el('button', { type: 'button', className: 'a' + tint[p.areas[i]] });
     b.onclick = e => { if (e.detail === 0) tap(i); }; grid.append(b); return b; });
-  const undo = btn('Undo', () => { if (!past.length || isOver()) return; S.m = past.pop(); show(); save(); }), auto = btn('', () => { S.auto = !S.auto; try { localStorage.setItem('wp:autofill', S.auto ? 'on' : 'off'); } catch {} show(); save(); if (S.auto) test(); });
+  grid.insertAdjacentHTML('beforeend', lines(p.areas));
+  const undo = btn('Undo', () => { if (!past.length || isOver()) return; S.m = past.pop(); show(); save(); }), auto = btn('', () => { if (S.auto) { S.m = v.slice(); past = past.map(m => autofill(m, units)); } // switching off keeps everything filled in so far
+    S.auto = !S.auto; try { localStorage.setItem('wp:autofill', S.auto ? 'on' : 'off'); } catch {} show(); save(); if (S.auto) test(); });
   const show = () => {
     v = S.auto ? autofill(S.m, units) : S.m; const bad = problems(v, units);
     cells.forEach((b, i) => { b.textContent = ['', '★', '•'][v[i]]; b.classList.toggle('dot', v[i] === DOT); b.classList.toggle('star', v[i] === STAR); b.classList.toggle('bad', bad.has(i));
