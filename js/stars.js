@@ -1,4 +1,5 @@
-import { el, btn, keys } from './common.js?v=20261225180720';
+import { el, btn, keys } from './common.js?v=20261225181526';
+import { nextHint } from './star-hints.js?v=20261225181526';
 const N = 10, C = N * N, IDX = [...Array(C).keys()], row = i => i / N | 0, col = i => i % N;
 const near = (a, b) => a !== b && Math.abs(row(a) - row(b)) < 2 && Math.abs(col(a) - col(b)) < 2;
 const NB = IDX.map(i => IDX.filter(j => near(i, j)));
@@ -52,16 +53,17 @@ export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
   const tint = colours(p.areas), cells = IDX.map(i => { const b = el('button', { type: 'button', className: 'a' + tint[p.areas[i]] });
     b.onclick = e => { if (e.detail === 0) tap(i); }; grid.append(b); return b; });
   grid.insertAdjacentHTML('beforeend', lines(p.areas));
-  const step = (from, to) => { if (!from.length || isOver()) return; to.push(S.m); S.m = from.pop(); show(); save(); test(); };
-  const undo = btn('Undo', () => step(past, future)), redo = btn('Redo', () => step(future, past)), auto = btn('', () => { if (S.auto) { S.m = v.slice(); [past, future] = [past, future].map(a => a.map(m => autofill(m, units))); } // switching off keeps everything filled in so far
+  const step = (from, to) => { if (!from.length || isOver()) return; closeHint(); to.push(S.m); S.m = from.pop(); show(); save(); test(); };
+  const undo = btn('Undo', () => step(past, future)), redo = btn('Redo', () => step(future, past)), auto = btn('', () => { closeHint(); if (S.auto) { S.m = v.slice(); [past, future] = [past, future].map(a => a.map(m => autofill(m, units))); } // switching off keeps everything filled in so far
     S.auto = !S.auto; try { localStorage.setItem('wp:autofill', S.auto ? 'on' : 'off'); } catch {} show(); save(); if (S.auto) test(); });
+  let hint = null; // { stages, targets, put, n }
   const show = () => {
     v = S.auto ? autofill(S.m, units) : S.m; const bad = problems(v, units);
     cells.forEach((b, i) => { b.textContent = ['', '★', '•'][v[i]]; b.classList.toggle('dot', v[i] === DOT); b.classList.toggle('star', v[i] === STAR); b.classList.toggle('bad', bad.has(i));
       b.setAttribute('aria-label', `Row ${row(i) + 1}, column ${col(i) + 1}, area ${+p.areas[i] + 1}, ${['empty', 'star', 'dot'][v[i]]}`); });
-    auto.textContent = `Auto-fill: ${S.auto ? 'on' : 'off'}`; auto.setAttribute('aria-pressed', S.auto); undo.disabled = !past.length; redo.disabled = !future.length; };
-  const test = () => { if (v.filter(x => x === STAR).length === 2 * N && !problems(v, units).size) finish('Solved'); };
-  const change = fn => { past.push(S.m.slice()); future = []; fn(); show(); save(); };
+    auto.textContent = `Auto: ${S.auto ? 'on' : 'off'}`; auto.setAttribute('aria-pressed', S.auto); undo.disabled = !past.length; redo.disabled = !future.length; };
+  const test = () => { if (v.filter(x => x === STAR).length === 2 * N && !problems(v, units).size) { closeHint(); finish('Solved'); } };
+  const change = fn => { closeHint(); past.push(S.m.slice()); future = []; fn(); show(); save(); };
   const tap = i => { if (isOver()) return;
     if (v[i] && !S.m[i]) return say('Filled in automatically. Change your own marks to clear it');
     change(() => { S.m[i] = (S.m[i] ? { [DOT]: STAR, [STAR]: 0 }[S.m[i]] : DOT); }); test(); };
@@ -70,13 +72,23 @@ export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
   const cellAt = e => { const r = grid.getBoundingClientRect(), x = Math.floor((e.clientX - r.x) / r.width * N), y = Math.floor((e.clientY - r.y) / r.height * N); return x < 0 || y < 0 || x >= N || y >= N ? -1 : y * N + x; };
   grid.onpointerdown = e => { if (isOver() || !e.isPrimary || e.button) return; drag = { first: cellAt(e), moved: false }; if (drag.first < 0) drag = null; else grid.setPointerCapture(e.pointerId); };
   grid.onpointermove = e => { if (!drag) return; const i = cellAt(e); if (i < 0 || (!drag.moved && i === drag.first)) return;
-    const todo = (drag.moved ? [i] : [drag.first, i]).filter(j => !v[j]); if (!drag.moved) { drag.moved = true; past.push(S.m.slice()); }
+    const todo = (drag.moved ? [i] : [drag.first, i]).filter(j => !v[j]); if (!drag.moved) { closeHint(); drag.moved = true; past.push(S.m.slice()); }
     if (todo.length) { todo.forEach(j => { S.m[j] = DOT; }); show(); } };
   const end = up => () => { if (!drag) return; const d = drag; drag = null; if (d.moved) { if (String(past.at(-1)) === String(S.m)) past.pop(); else future = []; show(); save(); test(); } else if (up) tap(d.first); };
   grid.onpointerup = end(true); grid.onpointercancel = end(false);
   keys(k => { if (k === 'Backspace') undo.click(); });
   const check = () => { if (isOver()) return; const wrong = IDX.filter(i => S.m[i] && (S.m[i] === STAR) !== p.stars.includes(i)).length; say(wrong ? `${wrong} of your marks ${wrong > 1 ? 'are' : 'is'} wrong` : 'No mistakes so far'); };
+  // Hints only appear when asked for. They never mention mistakes (that's what Check is for): marks that are wrong are worked around.
+  const text = el('p', { role: 'status' }), more = btn('', () => { if (hint.n < hint.stages.length - 1) { hint.n++; drawHint(); } else { const { targets, put } = hint; change(() => targets.forEach(i => { S.m[i] = put; })); test(); } }, 'btn go');
+  const panel = el('div', { className: 'hint', hidden: true }, el('div', { className: 'btns' }, btn('Close', () => closeHint()), more), text);
+  const drawHint = () => { const s = hint.stages[hint.n], has = (a, i) => !!a && a.includes(i); grid.classList.add('hinting'); panel.hidden = false; bar.hidden = true; text.textContent = s.text;
+    more.textContent = hint.n === hint.stages.length - 1 ? 'Fill it in' : hint.n ? 'Next' : 'Tell me more';
+    cells.forEach((b, i) => { b.classList.toggle('focus', has(s.focus, i) || has(s.ring, i)); b.classList.toggle('ring', has(s.ring, i)); b.classList.toggle('ifstar', has(s.stars, i)); b.classList.toggle('ifdot', has(s.dots, i)); }); };
+  function closeHint() { if (!hint) return; hint = null; grid.classList.remove('hinting'); panel.hidden = true; bar.hidden = false; cells.forEach(b => b.classList.remove('focus', 'ring', 'ifstar', 'ifdot')); }
+  const ask = () => { if (isOver()) return; const wrong = new Set(IDX.filter(i => v[i] && (v[i] === STAR) !== p.stars.includes(i)));
+    hint = nextHint(v.map((x, i) => wrong.has(i) ? 0 : x), p.areas, units, tint, wrong); if (!hint) return say('No hint from this position. Try undoing a few moves'); hint.n = 0; drawHint(); };
   tools(undo, redo);
-  root.append(grid, el('div', { className: 'btns' }, auto, btn('Check', check), btn('Start again', () => { if (!isOver() && S.m.some(Boolean)) change(() => { S.m = Array(C).fill(0); }); })));
+  const bar = el('div', { className: 'btns' }, btn('Hint', ask, 'btn go'), btn('Check', check), auto, btn('Restart', () => { if (!isOver() && S.m.some(Boolean)) change(() => { S.m = Array(C).fill(0); }); }));
+  root.append(grid, bar, panel);
   show();
 };

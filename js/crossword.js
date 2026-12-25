@@ -1,4 +1,4 @@
-import { el, btn, keyboard, keys, clueBar } from './common.js?v=20261225180720';
+import { el, btn, keyboard, keys, clueBar } from './common.js?v=20261225181526';
 export default ({ puzzle: p, S, root, save, say, finish, isOver, tools }) => {
   const n = p.rows.length, sol = p.rows.join('').toUpperCase(), black = i => sol[i] === '#'; S.v ||= {};
   const words = [], num = {}; let c = 0;
